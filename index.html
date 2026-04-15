@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DPU Curitiba – Triagem para Atendimento a Distância</title>
+<style>
+  :root {
+    --azul: #002c5f;
+    --azul-claro: #1a5fa8;
+    --verde: #137a3b;
+    --vermelho: #b8222a;
+    --cinza: #f3f4f6;
+    --borda: #d9d9d9;
+    --texto: #1f2937;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Trebuchet MS", Tahoma, Arial, sans-serif;
+    background: var(--cinza);
+    color: var(--texto);
+    margin: 0; padding: 0;
+    line-height: 1.5;
+  }
+  header {
+    background: var(--azul);
+    color: #fff;
+    padding: 18px 24px;
+    text-align: center;
+  }
+  header h1 { margin: 0; font-size: 1.15rem; letter-spacing: .3px; }
+  header p { margin: 4px 0 0; font-size: .9rem; opacity: .9; }
+  main {
+    max-width: 720px;
+    margin: 24px auto;
+    background: #fff;
+    padding: 28px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  h2 { color: var(--azul); margin-top: 0; }
+  .step { display: none; }
+  .step.active { display: block; animation: fade .25s ease; }
+  @keyframes fade { from{opacity:0;transform:translateY(4px);} to{opacity:1;transform:none;} }
+  .pergunta {
+    border: 1px solid var(--borda);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    background: #fafafa;
+  }
+  .pergunta p { margin: 0 0 10px; font-weight: 600; }
+  .opcoes label {
+    display: inline-block;
+    margin-right: 16px;
+    cursor: pointer;
+    padding: 6px 10px;
+    border: 1px solid var(--borda);
+    border-radius: 4px;
+    background: #fff;
+    transition: all .15s;
+  }
+  .opcoes label:hover { background: #eef3fb; border-color: var(--azul-claro); }
+  .opcoes input { margin-right: 6px; }
+  .opcoes input:checked + span { font-weight: 700; color: var(--azul); }
+  input[type="text"], input[type="email"], textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--borda);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 1rem;
+    margin-top: 4px;
+  }
+  label.campo { display: block; margin-bottom: 10px; font-weight: 600; font-size: .95rem; }
+  label.campo span.opc { font-weight: 400; color: #666; font-size: .85rem; }
+  .btn {
+    background: var(--azul);
+    color: #fff;
+    border: none;
+    padding: 12px 22px;
+    font-size: 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 10px;
+  }
+  .btn:hover { background: var(--azul-claro); }
+  .btn.secundario { background: #6b7280; }
+  .btn.verde { background: var(--verde); }
+  .resultado {
+    padding: 18px;
+    border-radius: 6px;
+    margin: 12px 0;
+    font-size: 1.05rem;
+  }
+  .apto { background: #e6f4ea; border-left: 5px solid var(--verde); }
+  .inapto { background: #fde8ea; border-left: 5px solid var(--vermelho); }
+  .checklist { background: #fff; border: 1px solid var(--borda); border-radius: 6px; padding: 14px 18px; margin: 12px 0; }
+  .checklist li { margin-bottom: 6px; }
+  .codigo {
+    font-family: Consolas, monospace;
+    background: #111827;
+    color: #d1fae5;
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: .95rem;
+    user-select: all;
+  }
+  footer {
+    text-align: center;
+    color: #555;
+    font-size: .8rem;
+    padding: 20px;
+  }
+  .aviso {
+    font-size: .85rem;
+    color: #555;
+    background: #fff8e1;
+    padding: 10px 14px;
+    border-left: 4px solid #e0a800;
+    border-radius: 4px;
+    margin: 12px 0;
+  }
+  .progresso {
+    height: 6px;
+    background: #e5e7eb;
+    border-radius: 3px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .progresso-barra {
+    height: 100%;
+    background: var(--azul-claro);
+    width: 0;
+    transition: width .25s;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Defensoria Pública da União – Curitiba/PR</h1>
+  <p>Triagem – Atendimento a Distância</p>
+</header>
+
+<main>
+  <div class="progresso"><div class="progresso-barra" id="barra"></div></div>
+
+  <!-- Passo 0: boas-vindas -->
+  <section class="step active" id="step-0">
+    <h2>Bem-vindo(a)</h2>
+    <p>Este formulário serve para verificar se você pode ser atendido(a) <strong>a distância</strong> (sem precisar ir presencialmente à DPU).</p>
+    <p>São <strong>6 perguntas rápidas</strong>. Ao final, você receberá uma orientação:</p>
+    <ul>
+      <li><strong>Apto</strong> – instruções para enviar os documentos por e-mail;</li>
+      <li><strong>Não apto agora</strong> – orientação para o atendimento presencial.</li>
+    </ul>
+    <div class="aviso">Este sistema <strong>não abre processo</strong>. Ele apenas faz a triagem. O atendimento só começa quando o(a) defensor(a) receber seus documentos.</div>
+    <button class="btn" onclick="go(1)">Começar ▸</button>
+  </section>
+
+  <!-- Passo 1: identificação -->
+  <section class="step" id="step-1">
+    <h2>1. Seus dados</h2>
+    <label class="campo">Nome completo
+      <input type="text" id="nome" placeholder="Digite seu nome completo">
+    </label>
+    <label class="campo">CPF
+      <input type="text" id="cpf" placeholder="000.000.000-00" maxlength="14">
+    </label>
+    <label class="campo">E-mail <span class="opc">(para receber as instruções)</span>
+      <input type="email" id="email" placeholder="seuemail@exemplo.com">
+    </label>
+    <label class="campo">Telefone / WhatsApp
+      <input type="text" id="tel" placeholder="(41) 9 0000-0000">
+    </label>
+    <label class="campo">Número do benefício (NB), se tiver <span class="opc">(opcional)</span>
+      <input type="text" id="nb" placeholder="000.000.000-0">
+    </label>
+    <button class="btn secundario" onclick="go(0)">◂ Voltar</button>
+    <button class="btn" onclick="validarStep1()">Avançar ▸</button>
+  </section>
+
+  <!-- Passo 2: perguntas de elegibilidade -->
+  <section class="step" id="step-2">
+    <h2>2. Perguntas de triagem</h2>
+    <div id="perguntas"></div>
+    <button class="btn secundario" onclick="go(1)">◂ Voltar</button>
+    <button class="btn" onclick="avaliar()">Ver resultado ▸</button>
+  </section>
+
+  <!-- Passo 3: resultado -->
+  <section class="step" id="step-3">
+    <h2>3. Resultado</h2>
+    <div id="resultado"></div>
+  </section>
+</main>
+
+<footer>
+  DPU Curitiba · dpu.prev.pr@dpu.def.br · Este formulário é de triagem e não substitui o atendimento do(a) defensor(a).
+</footer>
+
+<script>
+const perguntas = [
+  { id:"q1", texto:"Seu pedido de auxílio-doença no INSS já foi <strong>indeferido</strong>, cessado ou teve prorrogação/reconsideração negada?",
+    alerta:"Antes do atendimento da DPU é necessário ter a decisão do INSS (indeferimento, cessação ou negativa de prorrogação/reconsideração)." },
+  { id:"q2", texto:"Você tem conta <strong>gov.br</strong> (prata ou ouro) e consegue assinar documentos por ela?",
+    alerta:"Os documentos do processo (PAJ) precisam ser assinados pelo gov.br." },
+  { id:"q3", texto:"Você tem um <strong>e-mail</strong> que acessa regularmente?",
+    alerta:"Todo o atendimento a distância é feito por e-mail." },
+  { id:"q4", texto:"Você tem <strong>celular ou computador com câmera</strong> para fotografar ou escanear documentos?",
+    alerta:"Os documentos precisam ser enviados em PDF ou foto legível." },
+  { id:"q5", texto:`Você já tem em mãos <strong>todos</strong> os seguintes documentos?
+      <ul style="margin:8px 0 0 18px;font-weight:400">
+        <li>Documentos pessoais (RG, CPF);</li>
+        <li>Documentos pessoais das pessoas que moram na mesma casa (RG, CPF);</li>
+        <li>Comprovante de residência atualizado (até 3 meses);</li>
+        <li>Indeferimento administrativo ou, em restabelecimento, carta de concessão, pedido de prorrogação e/ou reconsideração;</li>
+        <li>Documentos médicos recentes com CID e indicação de incapacidade ou tratamento;</li>
+        <li>Prontuário médico;</li>
+        <li>CNIS;</li>
+        <li>Guias da Previdência ou Carteira de Trabalho (dispensado em restabelecimento).</li>
+      </ul>`,
+    alerta:"Para o atendimento a distância é necessário ter toda a documentação acima já reunida. Se faltar algum item, prefira o atendimento presencial." },
+  { id:"q6", texto:"Você <strong>prefere ser atendido(a) a distância</strong> (por e-mail e, se necessário, vídeo) em vez de presencialmente?",
+    alerta:"Se prefere o presencial, tudo bem – é só procurar a DPU normalmente." }
+];
+
+function montarPerguntas() {
+  const box = document.getElementById("perguntas");
+  box.innerHTML = perguntas.map(p => `
+    <div class="pergunta">
+      <p>${p.texto}</p>
+      <div class="opcoes">
+        <label><input type="radio" name="${p.id}" value="sim"><span>Sim</span></label>
+        <label><input type="radio" name="${p.id}" value="nao"><span>Não</span></label>
+      </div>
+    </div>
+  `).join("");
+}
+montarPerguntas();
+
+function go(n) {
+  document.querySelectorAll(".step").forEach(s => s.classList.remove("active"));
+  document.getElementById("step-"+n).classList.add("active");
+  document.getElementById("barra").style.width = (n*33.33) + "%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function validarStep1() {
+  const nome = document.getElementById("nome").value.trim();
+  const cpf  = document.getElementById("cpf").value.trim();
+  const email= document.getElementById("email").value.trim();
+  const tel  = document.getElementById("tel").value.trim();
+  if (!nome || !cpf || !email || !tel) {
+    alert("Preencha nome, CPF, e-mail e telefone para seguir.");
+    return;
+  }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    alert("E-mail inválido.");
+    return;
+  }
+  go(2);
+}
+
+function avaliar() {
+  const respostas = {};
+  for (const p of perguntas) {
+    const r = document.querySelector(`input[name="${p.id}"]:checked`);
+    if (!r) { alert("Responda todas as perguntas."); return; }
+    respostas[p.id] = r.value;
+  }
+  const falhas = perguntas.filter(p => respostas[p.id] === "nao");
+  const apto = falhas.length === 0;
+
+  const dados = {
+    nome: document.getElementById("nome").value.trim(),
+    cpf:  document.getElementById("cpf").value.trim(),
+    email:document.getElementById("email").value.trim(),
+    tel:  document.getElementById("tel").value.trim(),
+    nb:   document.getElementById("nb").value.trim() || "(não informado)"
+  };
+
+  const box = document.getElementById("resultado");
+
+  if (apto) {
+    box.innerHTML = `
+      <div class="resultado apto">
+        <strong>✔ Você está APTO(A) para o atendimento a distância.</strong>
+      </div>
+      <p>Para seguir, <strong>responda a mensagem no WhatsApp</strong> da DPU informando que está <strong>apto(a)</strong>.</p>
+      <p>A equipe fará o <strong>agendamento</strong> do seu atendimento e passará as próximas orientações.</p>
+    `;
+  } else {
+    const itens = falhas.map(f => `<li>${f.alerta}</li>`).join("");
+    box.innerHTML = `
+      <div class="resultado inapto">
+        <strong>✖ Neste momento você NÃO está apto(a) para o atendimento a distância.</strong>
+      </div>
+      <p>Motivo(s):</p>
+      <ul>${itens}</ul>
+      <p>Isso <strong>não impede</strong> você de ser atendido(a). Procure a <strong>DPU Curitiba presencialmente</strong> ou ligue para agendar.</p>
+      <button class="btn" onclick="location.reload()">Refazer triagem</button>
+    `;
+  }
+  go(3);
+}
+
+function copiar(t){ navigator.clipboard.writeText(t); alert("Protocolo copiado."); }
+
+// Máscara simples de CPF
+document.getElementById("cpf").addEventListener("input", e => {
+  let v = e.target.value.replace(/\D/g,"").slice(0,11);
+  v = v.replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2");
+  e.target.value = v;
+});
+</script>
+</body>
+</html>
