@@ -169,14 +169,8 @@
     <label class="campo">CPF
       <input type="text" id="cpf" placeholder="000.000.000-00" maxlength="14">
     </label>
-    <label class="campo">E-mail <span class="opc">(para receber as instruções)</span>
-      <input type="email" id="email" placeholder="seuemail@exemplo.com">
-    </label>
     <label class="campo">Telefone / WhatsApp
       <input type="text" id="tel" placeholder="(41) 9 0000-0000">
-    </label>
-    <label class="campo">Número do benefício (NB), se tiver <span class="opc">(opcional)</span>
-      <input type="text" id="nb" placeholder="000.000.000-0">
     </label>
     <button class="btn secundario" onclick="go(0)">◂ Voltar</button>
     <button class="btn" onclick="validarStep1()">Avançar ▸</button>
@@ -251,14 +245,9 @@ function go(n) {
 function validarStep1() {
   const nome = document.getElementById("nome").value.trim();
   const cpf  = document.getElementById("cpf").value.trim();
-  const email= document.getElementById("email").value.trim();
   const tel  = document.getElementById("tel").value.trim();
-  if (!nome || !cpf || !email || !tel) {
-    alert("Preencha nome, CPF, e-mail e telefone para seguir.");
-    return;
-  }
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-    alert("E-mail inválido.");
+  if (!nome || !cpf || !tel) {
+    alert("Preencha nome, CPF e telefone para seguir.");
     return;
   }
   go(2);
@@ -277,9 +266,7 @@ function avaliar() {
   const dados = {
     nome: document.getElementById("nome").value.trim(),
     cpf:  document.getElementById("cpf").value.trim(),
-    email:document.getElementById("email").value.trim(),
-    tel:  document.getElementById("tel").value.trim(),
-    nb:   document.getElementById("nb").value.trim() || "(não informado)"
+    tel:  document.getElementById("tel").value.trim()
   };
 
   const box = document.getElementById("resultado");
